@@ -3,226 +3,514 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Титул 2 — Бронирование</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>Бронирование титулов (МСК)</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #2563eb;
-      --ok: #16a34a;
-      --busy: #334155;
-      --border: #334155;
+      --bg: #0f1318;
+      --surface: #161c24;
+      --surface-2: #1d2530;
+      --border: #2a3544;
+      --text: #e8eef5;
+      --muted: #8b99ab;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --mine: #eab308;
+      --mine-bg: rgba(234, 179, 8, 0.12);
+      --danger: #ef4444;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 12px;
-      font-family: system-ui, -apple-system, sans-serif;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
     }
-    h1 { font-size: 18px; margin: 0 0 10px; }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: #465870;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .tabs {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
     }
+
     .tab {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 8px;
-      cursor: pointer;
       white-space: nowrap;
-      font-size: 13px;
+      background: var(--surface);
     }
-    .tab.active { background: var(--accent); border-color: var(--accent); }
-    .nick-box {
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #07130b;
+    }
+
+    .controls {
       display: flex;
       gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
       margin-bottom: 10px;
     }
-    input {
-      flex: 1;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 14px;
-    }
-    .status { font-size: 12px; color: var(--muted); margin-bottom: 10px; min-height: 16px; }
-    .slot {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      margin-bottom: 8px;
-    }
-    .slot-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-weight: 600;
-      font-size: 14px;
-    }
+
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--accent); }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
     }
-    .cell {
-      padding: 7px 8px;
-      border-radius: 7px;
-      font-size: 12px;
-      border: 1px dashed var(--border);
-      background: rgba(15, 23, 42, 0.5);
+
+    .slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .slot.mine {
+      border-color: var(--mine);
+      background: var(--mine-bg);
+    }
+
+    .slot-info {
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .slot-info .free {
       color: var(--muted);
-      text-align: left;
-      cursor: pointer;
+      font-weight: 500;
     }
-    .cell.taken {
-      border-style: solid;
-      background: var(--busy);
-      color: var(--text);
-      cursor: default;
+
+    .slot.mine .slot-info .free {
+      color: var(--mine);
     }
+
     .btn-book {
-      background: var(--ok);
-      color: #fff;
-      border: none;
-      border-radius: 7px;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #07130b;
       padding: 6px 10px;
       font-size: 12px;
-      cursor: pointer;
+      flex-shrink: 0;
     }
-    .btn-book:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-book:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    /* Модалка просмотра таблицы (read-only) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 85vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-body {
+      padding: 12px 14px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-2);
+      position: sticky;
+      top: 0;
+    }
+
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <h1>Бронирование титулов (МСК)</h1>
-  <div class="tabs" id="tabs"></div>
-  <div class="nick-box">
-    <input id="nickInput" maxlength="15" placeholder="Ваш ник (до 15 символов)" />
-    <button class="tab active" id="refreshBtn" onclick="loadSheet()">Обновить</button>
+  <div class="app">
+    <div class="topbar">
+      <h1>Бронирование титулов (МСК)</h1>
+      <div class="actions">
+        <button id="btnTable" type="button">Посмотреть таблицу</button>
+        <button id="btnRefresh" type="button">Обновить</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div class="controls">
+      <input
+        id="nicknameInput"
+        type="text"
+        placeholder="Игровой ник"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+    </div>
+
+    <div class="status" id="status"></div>
+    <div class="grid" id="grid"></div>
   </div>
-  <div class="status" id="status">Загрузка...</div>
-  <div id="slots"></div>
+
+  <div class="modal-backdrop" id="tableModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="modalTitle">Таблица (только чтение)</strong>
+        <button id="btnCloseModal" type="button">Закрыть</button>
+      </div>
+      <div class="modal-body" id="modalBody">Загрузка...</div>
+    </div>
+  </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzgwLSEiawQDzX5ro_pCu-f_Z1OEAO2AmFe0ZjsKz2Qvb3OREEkrO4S3XbKljZA3iA/exec';
-    const SHEETS = ['Пехота', 'Кони', 'Стрелок', 'Убик', 'Осада'];
-    let currentSheet = SHEETS[0];
+    // Вставьте сюда актуальный URL развёрнутого Web App из Apps Script (/exec)
+    const API_URL = "PASTE_APPS_SCRIPT_EXEC_URL_HERE";
+    const SHEETS = ["Пехота", "Кони", "Стрелок", "Убик", "Осада"];
 
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (u && (u.username || u.first_name)) {
-        document.getElementById('nickInput').value = String(u.username || u.first_name).slice(0, 15);
-      }
+    let currentSheet = SHEETS[0];
+    let slotsCache = [];
+    let isBusy = false;
+
+    const tabsEl = document.getElementById("tabs");
+    const gridEl = document.getElementById("grid");
+    const statusEl = document.getElementById("status");
+    const nickInput = document.getElementById("nicknameInput");
+    const tableModal = document.getElementById("tableModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    function setStatus(msg, type = "") {
+      statusEl.textContent = msg;
+      statusEl.className = "status" + (type ? " " + type : "");
     }
 
     function renderTabs() {
-      const box = document.getElementById('tabs');
-      box.innerHTML = '';
-      SHEETS.forEach(name => {
-        const btn = document.createElement('button');
-        btn.className = 'tab' + (name === currentSheet ? ' active' : '');
+      tabsEl.innerHTML = "";
+      SHEETS.forEach((name) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab" + (name === currentSheet ? " active" : "");
         btn.textContent = name;
-        btn.onclick = () => {
+        btn.addEventListener("click", () => {
           currentSheet = name;
           renderTabs();
-          loadSheet();
-        };
-        box.appendChild(btn);
+          loadSlots();
+        });
+        tabsEl.appendChild(btn);
       });
     }
 
-    async function loadSheet() {
-      const status = document.getElementById('status');
-      status.textContent = 'Загружаем лист «' + currentSheet + '»...';
-      try {
-        const res = await fetch(API_URL + '?sheet=' + encodeURIComponent(currentSheet));
-        const data = await res.json();
-        renderSlots(data.slots || []);
-        status.textContent = 'Лист: ' + data.activeSheet + ' · Часовой пояс: ' + data.timezone;
-      } catch (e) {
-        status.textContent = 'Ошибка загрузки: ' + e.message;
-      }
-    }
-
-    function renderSlots(slots) {
-      const root = document.getElementById('slots');
-      root.innerHTML = '';
-      slots.forEach(slot => {
-        const players = slot.players || ['', '', '', ''];
-        const hasFree = players.some(p => !String(p || '').trim());
-
-        const card = document.createElement('div');
-        card.className = 'slot';
-
-        const head = document.createElement('div');
-        head.className = 'slot-head';
-        head.innerHTML = `<span>${slot.time}</span>`;
-
-        const bookBtn = document.createElement('button');
-        bookBtn.className = 'btn-book';
-        bookBtn.textContent = hasFree ? 'Занять' : 'Занято';
-        bookBtn.disabled = !hasFree;
-        bookBtn.onclick = () => bookSlot(slot.index);
-        head.appendChild(bookBtn);
-
-        const grid = document.createElement('div');
-        grid.className = 'grid';
-        for (let i = 0; i < 4; i++) {
-          const name = String(players[i] || '').trim();
-          const cell = document.createElement('div');
-          cell.className = 'cell' + (name ? ' taken' : '');
-          cell.textContent = name ? `${i + 1}. ${name}` : `${i + 1}. Свободно`;
-          grid.appendChild(cell);
+    function normalizeSlots(payload) {
+      const rows = Array.isArray(payload) ? payload : (payload.slots || payload.rows || []);
+      return rows.map((item) => {
+        if (Array.isArray(item)) {
+          const time = String(item[0] ?? "");
+          const players = item.slice(1).map((v) => String(v ?? "").trim());
+          const capacity = Math.max(players.length, 4);
+          const taken = players.filter(Boolean).length;
+          return {
+            time,
+            free: Math.max(0, capacity - taken),
+            players: players.filter(Boolean)
+          };
         }
-
-        card.appendChild(head);
-        card.appendChild(grid);
-        root.appendChild(card);
+        const players = Array.isArray(item.players) ? item.players.map((v) => String(v).trim()) : [];
+        const capacity = Number(item.capacity ?? 4);
+        const free = item.free !== undefined
+          ? Number(item.free)
+          : Math.max(0, capacity - players.filter(Boolean).length);
+        return {
+          time: String(item.time ?? ""),
+          free: Math.max(0, free),
+          players: players.filter(Boolean)
+        };
       });
     }
 
-    async function bookSlot(slotIndex) {
-      const nick = document.getElementById('nickInput').value.trim().slice(0, 15);
-      if (!nick) {
-        alert('Введите ник');
+    function renderGrid() {
+      const nick = nickInput.value.trim().toLowerCase();
+      gridEl.innerHTML = "";
+
+      if (!slotsCache.length) {
+        gridEl.innerHTML = "<div class='status'>Нет данных по листу</div>";
         return;
       }
-      const status = document.getElementById('status');
-      status.textContent = 'Сохраняем бронь...';
+
+      slotsCache.forEach((slot) => {
+        const isMine = Boolean(nick) && slot.players.some((p) => p.toLowerCase() === nick);
+        const card = document.createElement("div");
+        card.className = "slot" + (isMine ? " mine" : "");
+
+        const info = document.createElement("div");
+        info.className = "slot-info";
+        info.innerHTML = `${escapeHtml(slot.time)} <span class="free">(${slot.free})</span>`;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-book";
+        btn.textContent = "заказать";
+        btn.disabled = isBusy || slot.free <= 0;
+        btn.addEventListener("click", () => bookSlot(slot.time));
+
+        card.appendChild(info);
+        card.appendChild(btn);
+        gridEl.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadSlots() {
+      if (!API_URL || API_URL.startsWith("PASTE_")) {
+        setStatus("Укажите URL Apps Script в API_URL", "error");
+        return;
+      }
+      isBusy = true;
+      setStatus(`Загрузка листа «${currentSheet}»...`);
       try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ sheet: currentSheet, slotIndex, nick })
-        });
+        const url = `${API_URL}?sheet=${encodeURIComponent(currentSheet)}`;
+        const res = await fetch(url, { cache: "no-store" });
         const data = await res.json();
-        if (!data.ok) {
-          alert(data.reason || data.error || 'Не удалось забронировать');
-        }
-        await loadSheet();
-      } catch (e) {
-        status.textContent = 'Ошибка записи: ' + e.message;
+        slotsCache = normalizeSlots(data);
+        renderGrid();
+        setStatus(`Лист: ${currentSheet} · МСК`, "ok");
+      } catch (err) {
+        setStatus("Ошибка загрузки данных из таблицы", "error");
+      } finally {
+        isBusy = false;
+        renderGrid();
       }
     }
 
+    async function bookSlot(time) {
+      const nickname = nickInput.value.trim();
+      if (!nickname) {
+        setStatus("Введите игровой ник перед бронированием", "error");
+        nickInput.focus();
+        return;
+      }
+
+      isBusy = true;
+      renderGrid();
+      setStatus(`Бронируем ${time} (${currentSheet}) для «${nickname}»...`);
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "book",
+            sheet: currentSheet,
+            time,
+            nickname
+          })
+        });
+
+        let ok = res.ok;
+        let message = "Записано";
+        try {
+          const data = await res.json();
+          if (data && data.ok === false) {
+            ok = false;
+            message = data.error || "Не удалось записать";
+          }
+        } catch (_) {
+          // Если Apps Script вернул не-JSON при успешном ответе
+        }
+
+        if (!ok) {
+          setStatus(message, "error");
+        } else {
+          setStatus(`Забронировано: ${time} на «${nickname}»`, "ok");
+          await loadSlots();
+        }
+      } catch (err) {
+        setStatus("Ошибка отправки брони", "error");
+      } finally {
+        isBusy = false;
+        renderGrid();
+      }
+    }
+
+    async function openTableModal() {
+      modalTitle.textContent = `Таблица: ${currentSheet} (только чтение)`;
+      modalBody.textContent = "Загрузка...";
+      tableModal.classList.add("open");
+      tableModal.setAttribute("aria-hidden", "false");
+
+      try {
+        const url = `${API_URL}?sheet=${encodeURIComponent(currentSheet)}&view=table`;
+        const res = await fetch(url, { cache: "no-store" });
+        const data = await res.json();
+        const rows = Array.isArray(data.table) ? data.table : null;
+
+        if (rows && rows.length) {
+          const [headers, ...bodyRows] = rows;
+          let html = "<table><thead><tr>";
+          headers.forEach((h) => { html += `<th>${escapeHtml(h)}</th>`; });
+          html += "</tr></thead><tbody>";
+          bodyRows.forEach((r) => {
+            html += "<tr>";
+            r.forEach((cell) => { html += `<td>${escapeHtml(cell ?? "")}</td>`; });
+            html += "</tr>";
+          });
+          html += "</tbody></table>";
+          modalBody.innerHTML = html;
+        } else if (slotsCache.length) {
+          let html = "<table><thead><tr><th>Время</th><th>Свободно</th><th>Занято</th></tr></thead><tbody>";
+          slotsCache.forEach((s) => {
+            const occupied = s.players.join(", ");
+            html += `<tr><td>${escapeHtml(s.time)}</td><td>${s.free}</td><td>${escapeHtml(occupied)}</td></tr>`;
+          });
+          html += "</tbody></table>";
+          modalBody.innerHTML = html;
+        } else {
+          modalBody.textContent = "Нет данных для отображения.";
+        }
+      } catch (err) {
+        modalBody.textContent = "Не удалось загрузить таблицу.";
+      }
+    }
+
+    function closeTableModal() {
+      tableModal.classList.remove("open");
+      tableModal.setAttribute("aria-hidden", "true");
+    }
+
+    nickInput.addEventListener("input", renderGrid);
+    document.getElementById("btnRefresh").addEventListener("click", loadSlots);
+    document.getElementById("btnTable").addEventListener("click", openTableModal);
+    document.getElementById("btnCloseModal").addEventListener("click", closeTableModal);
+    tableModal.addEventListener("click", (e) => {
+      if (e.target === tableModal) closeTableModal();
+    });
+
     renderTabs();
-    loadSheet();
+    loadSlots();
   </script>
 </body>
 </html>
