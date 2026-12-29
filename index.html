@@ -369,7 +369,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-book";
-        btn.textContent = "заказать";
+        btn.textContent = "Бронь";
         btn.disabled = isBusy || slot.free <= 0;
         btn.addEventListener("click", () => bookSlot(slot.time));
 
