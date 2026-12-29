@@ -458,7 +458,7 @@
         renderGrid();
       }
     }
-
+/* Посмотреть таблицу*/
     async function openTableModal() {
       modalTitle.textContent = `Таблица: ${currentSheet} (только чтение)`;
       modalBody.textContent = "Загрузка...";
@@ -484,14 +484,14 @@
           html += "</tbody></table>";
           modalBody.innerHTML = html;
         } else if (slotsCache.length) {
-          let html = "<table><thead><tr><th>Время</th><th>Свободно</th><th>Занято</th></tr></thead><tbody>";
-          slotsCache.forEach((s) => {
-            const occupied = s.players.join(", ");
-            html += `<tr><td>${escapeHtml(s.time)}</td><td>${s.free}</td><td>${escapeHtml(occupied)}</td></tr>`;
-          });
-          html += "</tbody></table>";
-          modalBody.innerHTML = html;
-        } else {
+  let html = "<table><thead><tr><th>Время</th><th>Свободно</th><th>Игрок 1</th><th>Игрок 2</th><th>Игрок 3</th><th>Игрок 4</th></tr></thead><tbody>";
+  slotsCache.forEach((s) => {
+    const p = s.players || [];
+    html += `<tr><td>${escapeHtml(s.time)}</td><td>${s.free}</td><td>${escapeHtml(p[0] || "")}</td><td>${escapeHtml(p[1] || "")}</td><td>${escapeHtml(p[2] || "")}</td><td>${escapeHtml(p[3] || "")}</td></tr>`;
+  });
+  html += "</tbody></table>";
+  modalBody.innerHTML = html;
+} else {
           modalBody.textContent = "Нет данных для отображения.";
         }
       } catch (err) {
